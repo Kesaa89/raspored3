@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Мој распоред v4.9.8</title>
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #f4f6fc;
+            --surface: #f4f6fc;
+            --surface-container-lowest: #ffffff;
+            --surface-container-low: #f9faff;
+            --surface-container: #edf1fa;
+            --surface-container-high: #e3e8f5;
+            --surface-container-highest: #d7deef;
+            --surface-variant: #edf1fa;
+            --on-surface: #161a23;
+            --on-surface-variant: #464c5a;
+            --primary: #0b57d0;
+            --on-primary: #ffffff;
+            --primary-container: #d3e3fd;
+            --on-primary-container: #041e49;
+            --secondary: #006a6a;
+            --secondary-container: #cce8e7;
+            --on-secondary-container: #002020;
+            --amber-bg: #fff4d6;
+            --amber-border: #f0b429;
+            --amber-text: #7a4f01;
+            --amber-badge: #f59e0b;
+            --outline-variant: #c4c9d6;
+            --border: rgba(11, 87, 208, 0.12);
+            --card-radius: 28px;
+            --ripple-color: rgba(11, 87, 208, 0.18);
+            --check-green: #1ea855;
+            --spring: cubic-bezier(0.2, 0, 0, 1);
+            --spring-expressive: cubic-bezier(0.34, 1.45, 0.5, 1);
+            --shadow-soft: 0 3px 12px rgba(4, 30, 73, 0.05), 0 10px 26px rgba(4, 30, 73, 0.05);
+            --shadow-float: 0 12px 34px rgba(4, 30, 73, 0.16), 0 3px 10px rgba(4, 30, 73, 0.08);
+
+            /* Dynamic Shift Mood Gradients */
+            --hero-grad: linear-gradient(135deg, #0b57d0 0%, #0077b6 55%, #0096c7 100%);
+            --hero-text: #ffffff;
+            --hero-sub: rgba(255, 255, 255, 0.88);
+            --hero-chip-bg: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0e1218;
+                --surface: #0e1218;
+                --surface-container-lowest: #090c11;
+                --surface-container-low: #161b24;
+                --surface-container: #1c222e;
+                --surface-container-high: #252d3c;
+                --surface-container-highest: #30394b;
+                --surface-variant: #1c222e;
+                --on-surface: #e6eaf2;
+                --on-surface-variant: #b8c0d0;
+                --primary: #a8c7fa;
+                --on-primary: #062e6f;
+                --primary-container: #0842a0;
+                --on-primary-container: #d3e3fd;
+                --secondary: #80d4d4;
+                --secondary-container: #004f4f;
+                --on-secondary-container: #b0ecec;
+                --amber-bg: #2e2410;
+                --amber-border: #d99b26;
+                --amber-text: #ffd685;
+                --amber-badge: #f59e0b;
+                --outline-variant: #3f4756;
+                --border: rgba(168, 199, 250, 0.14);
+                --ripple-color: rgba(168, 199, 250, 0.22);
+                --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.32);
+                --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        * {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--on-surface);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ripple { position: relative; overflow: hidden; }
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.55s var(--spring);
+            background-color: var(--ripple-color);
+            pointer-events: none;
+        }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+        #ptr-indicator {
+            height: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+            transition: height 0.25s var(--spring);
+        }
+
+        #smart-hint {
+            position: fixed;
+            bottom: calc(96px + env(safe-area-inset-bottom));
+            left: 0;
+            right: 0;
+            text-align: center;
+            display: none;
+            z-index: 99;
+            animation: slideUp 0.45s var(--spring-expressive);
+        }
+        .hint-pill {
+            background: var(--primary);
+            color: var(--on-primary);
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: var(--shadow-float);
+            display: inline-block;
+            cursor: pointer;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Expressive App Bar with Status Chip */
+        .app-bar {
+            padding: calc(40px + env(safe-area-inset-top)) 20px 10px;
+            background: transparent;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .app-bar h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1.1px;
+            line-height: 1.1;
+            color: var(--on-surface);
+        }
+        .header-chip {
+            background: var(--surface-container-high);
+            color: var(--on-surface-variant);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px calc(220px + env(safe-area-inset-bottom));
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        /* Attendance Card */
+        .attendance-card {
+            background: linear-gradient(135deg, #1ea855 0%, #16803e 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 30px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(30, 168, 85, 0.28);
+            transition: transform 0.2s var(--spring-expressive);
+        }
+        .attendance-card:active { transform: scale(0.97); }
+        .attendance-info h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+        .attendance-info p { margin: 4px 0 0; font-size: 13px; font-weight: 600; opacity: 0.9; }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 14px;
+            margin-bottom: 4px;
+            background: var(--surface-container-low);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.15s var(--spring), background 0.2s ease;
+        }
+        .check-item:active { transform: scale(0.98); background: var(--surface-container-high); }
+        .check-box {
+            width: 26px;
+            height: 26px;
+            border: 2.5px solid var(--primary);
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.25s var(--spring), border-color 0.25s var(--spring), transform 0.25s var(--spring-expressive);
+        }
+        .check-box.checked {
+            background: var(--check-green);
+            border-color: var(--check-green);
+            transform: scale(1.08);
+        }
+        .check-box svg { stroke: white; display: none; }
+        .check-box.checked svg { display: block; }
+
+        .info-check-list {
+            margin-top: 8px;
+            background: var(--surface-container-low);
+            border-radius: 26px;
+            padding: 18px;
+            border: 1px solid var(--border);
+        }
+        .info-check-list h4 {
+            margin: 0 0 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+        }
+
+        /* Welcome Hero Card — Dynamic Shift Mood */
+        .welcome-card {
+            background: var(--hero-grad);
+            color: var(--hero-text);
+            border-radius: 32px;
+            padding: 26px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(11, 87, 208, 0.24);
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-card.mood-1 {
+            background: linear-gradient(135deg, #0b57d0 0%, #0077b6 55%, #0096c7 100%);
+            box-shadow: 0 10px 28px rgba(0, 119, 182, 0.26);
+        }
+        .welcome-card.mood-2 {
+            background: linear-gradient(135deg, #4338ca 0%, #7c3aed 58%, #d97706 100%);
+            box-shadow: 0 10px 28px rgba(124, 58, 237, 0.26);
+        }
+        .welcome-card.mood-3 {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #3730a3 100%);
+            box-shadow: 0 10px 28px rgba(30, 27, 75, 0.34);
+        }
+        .welcome-card h2 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            line-height: 1.15;
+            color: #ffffff;
+        }
+        .welcome-card p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Live Preview Card */
+        .live-preview {
+            background: var(--surface-container-low);
+            border-radius: 28px;
+            padding: 20px 22px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-soft);
+        }
+        .live-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .live-header span {
+            font-weight: 800;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--on-surface-variant);
+        }
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22); }
+            50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.06); }
+        }
+
+        .mini-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .mini-row:last-child { border: none; padding-bottom: 2px; }
+        .mini-mesto { font-size: 13px; color: var(--on-surface-variant); font-weight: 600; }
+        .mini-ime { font-size: 14px; font-weight: 800; color: var(--on-surface); }
+
+        .tab-pane { animation: slideIn 0.32s var(--spring); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Expressive Pill Buttons */
+        .btn-action {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface-container-high);
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--on-surface);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s var(--spring-expressive), background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-action:active { transform: scale(0.95); }
+        .btn-action.primary {
+            background: var(--primary);
+            color: var(--on-primary);
+            border: none;
+            box-shadow: 0 5px 16px rgba(11, 87, 208, 0.26);
+        }
+
+        /* Dropdowns / Controls */
+        .controls { display: grid; gap: 10px; margin-bottom: 12px; }
+        select {
+            width: 100%;
+            padding: 16px 46px 16px 20px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            background-color: var(--surface-container-low);
+            color: var(--on-surface);
+            font-size: 15px;
+            font-weight: 700;
+            appearance: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-soft);
+            transition: background 0.2s ease, transform 0.15s var(--spring);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 18px;
+        }
+        select:active { transform: scale(0.985); }
+
+        #plan-summary-bar { padding: 0 6px; }
+
+        /* Grouped Expressive List with Avatars + Staggered Entrance */
+        #lista-prikaz {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .mesto-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--surface-container-low);
+            cursor: pointer;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(4, 30, 73, 0.03);
+            transition: transform 0.18s var(--spring-expressive), background 0.2s ease;
+            animation: rowEnter 0.34s var(--spring) both;
+        }
+        @keyframes rowEnter {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .mesto-row:first-child { border-top-left-radius: 26px; border-top-right-radius: 26px; }
+        .mesto-row:last-child { border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
+        .mesto-row:active { transform: scale(0.975); background: var(--surface-container-high); }
+
+        /* Amber highlight for manual replacements */
+        .mesto-row.has-replacement {
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+        }
+        .mesto-row.has-replacement .worker-name { color: var(--amber-text); }
+
+        /* Google-style Avatar Initials */
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+        }
+        .avatar-circle.empty {
+            background: var(--surface-container-highest) !important;
+            color: var(--on-surface-variant);
+            box-shadow: none;
+        }
+
+        .mesto-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+        .mesto-name {
+            font-size: 11px;
+            color: var(--on-surface-variant);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .badge-12h {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--secondary-container);
+            color: var(--on-secondary-container);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: none;
+        }
+        .badge-rep {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--amber-badge);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: none;
+        }
+        .worker-name {
+            font-size: 16.5px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            color: var(--on-surface);
+            line-height: 1.25;
+        }
+        .swap-hint {
+            font-size: 11.5px;
+            color: var(--primary);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+            opacity: 0.9;
+        }
+        .handover-19 {
+            font-size: 12px;
+            color: var(--on-secondary-container);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--secondary-container);
+            border: 1px solid rgba(0, 106, 106, 0.22);
+            width: fit-content;
+            transition: transform 0.15s var(--spring);
+        }
+        .handover-19:active { transform: scale(0.95); }
+
+        #search-wrapper {
+            position: sticky;
+            top: 0;
+            background: var(--surface-container-low);
+            padding-bottom: 14px;
+            z-index: 10;
+            margin-top: -4px;
+        }
+        #worker-search {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-container-high);
+            color: var(--on-surface);
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #worker-search:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--ripple-color);
+        }
+
+        /* Expressive Bottom Sheets */
+        #swapModal, #attendanceModal { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #modalContainer {
+            background: var(--surface-container-low);
+            width: 100%;
+            min-height: 76vh;
+            max-height: 86vh;
+            border-radius: 32px 32px 0 0;
+            padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+            overflow-y: auto;
+            box-shadow: var(--shadow-float);
+            animation: sheetUp 0.34s var(--spring);
+        }
+        @keyframes sheetUp {
+            from { transform: translateY(48px); opacity: 0.7; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 999px;
+            background: var(--outline-variant);
+            opacity: 0.7;
+            margin: 0 auto 14px;
+            flex-shrink: 0;
+        }
+
+        .worker-item-row {
+            border-radius: 14px;
+            margin-bottom: 3px;
+            border-bottom: none !important;
+            background: var(--surface-container);
+            transition: transform 0.15s var(--spring), background 0.18s ease;
+            cursor: pointer;
+        }
+        .worker-item-row:active { transform: scale(0.98); background: var(--surface-container-high); }
+
+        /* Floating Expressive Nav Bar (icons only) */
+        .nav {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            left: 22px;
+            right: 22px;
+            background: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+            display: flex;
+            gap: 6px;
+            border: 1px solid var(--border);
+            padding: 7px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-float);
+            z-index: 100;
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 13px;
+            border-radius: 999px;
+            color: var(--on-surface-variant);
+            cursor: pointer;
+            transition: background 0.28s var(--spring), color 0.25s var(--spring), transform 0.22s var(--spring-expressive);
+        }
+        .nav-item:active { transform: scale(0.9); }
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--on-primary);
+            box-shadow: 0 4px 14px rgba(11, 87, 208, 0.3);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: calc(108px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--on-surface);
+            color: var(--bg);
+            padding: 12px 26px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: var(--shadow-float);
+            transition: opacity 0.28s var(--spring);
+            z-index: 2000;
+        }
+        .hidden { display: none !important; }
+
+        /* --- M3 Expressive Controls (v15) --- */
+        .date-strip-wrap {
+            margin-bottom: 10px;
+        }
+        .date-strip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px 8px;
+        }
+        .date-strip-month {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: var(--on-surface);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .date-strip-hint {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            opacity: 0.85;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--surface-container-high);
+            transition: transform 0.2s var(--spring-expressive);
+        }
+        .date-strip-hint:active { transform: scale(0.92); }
+
+        .date-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 8px;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .date-strip::-webkit-scrollbar { display: none; }
+
+        .day-pill {
+            flex: 0 0 54px;
+            height: 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            border-radius: 22px;
+            background: var(--surface-container-low);
+            border: 1px solid var(--border);
+            color: var(--on-surface);
+            cursor: pointer;
+            scroll-snap-align: center;
+            box-shadow: 0 2px 8px rgba(4, 30, 73, 0.03);
+            transition: transform 0.22s var(--spring-expressive), background 0.25s var(--spring), color 0.22s var(--spring), border-radius 0.25s var(--spring-expressive), box-shadow 0.25s ease;
+        }
+        .day-pill .dow {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.65;
+        }
+        .day-pill .dom {
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .day-pill:active {
+            transform: scale(0.9) !important;
+            border-radius: 16px;
+        }
+        .day-pill.active {
+            background: var(--primary);
+            color: var(--on-primary);
+            border-color: transparent;
+            border-radius: 26px;
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 6px 16px rgba(11, 87, 208, 0.28);
+        }
+        .day-pill.active .dow { opacity: 0.9; }
+        .day-pill.is-today:not(.active) {
+            border: 1.5px solid var(--primary);
+        }
+
+        /* M3 Expressive Shift Pill Bar with Sliding Indicator */
+        .shift-bar-wrap {
+            position: relative;
+            background: var(--surface-container-high);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            margin-bottom: 14px;
+            box-shadow: inset 0 1px 3px rgba(4, 30, 73, 0.04);
+        }
+        .shift-slider {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 0;
+            width: 0;
+            border-radius: 999px;
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(11, 87, 208, 0.28);
+            transition: transform 0.34s var(--spring-expressive), width 0.28s var(--spring-expressive);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .shift-pill {
+            position: relative;
+            z-index: 2;
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            padding: 10px 4px;
+            border-radius: 999px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            cursor: pointer;
+            transition: color 0.22s var(--spring), transform 0.18s var(--spring-expressive);
+        }
+        .shift-pill .s-code {
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        .shift-pill .s-time {
+            font-size: 9.5px;
+            font-weight: 700;
+            opacity: 0.78;
+            line-height: 1.1;
+        }
+        .shift-pill:active { transform: scale(0.91); }
+        .shift-pill.active { color: var(--on-primary); }
+        .shift-pill.active .s-time { opacity: 0.92; }
+
+        /* Shape-Morph & Expressive Bounce on Click */
+        .btn-action {
+            transition: transform 0.22s var(--spring-expressive), border-radius 0.22s var(--spring-expressive), background 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        .btn-action:active {
+            transform: scale(0.93) !important;
+            border-radius: 16px !important;
+        }
+        @keyframes m3Pop {
+            0% { transform: scale(1); }
+            40% { transform: scale(0.92); border-radius: 16px; }
+            75% { transform: scale(1.04); border-radius: 999px; }
+            100% { transform: scale(1); border-radius: 999px; }
+        }
+        .m3-pop {
+            animation: m3Pop 0.36s var(--spring-expressive);
+        }
+        @keyframes iconPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(0.84) rotate(-6deg); }
+            80% { transform: scale(1.16) rotate(3deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .nav-item.active svg {
+            animation: iconPop 0.36s var(--spring-expressive);
+        }
+
+
+        /* --- M3 Expressive Stats Chips & Fixed Swap Sheet (v16) --- */
+        #plan-summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 0 2px;
+        }
+        #plan-stats {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .stat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            border: 1px solid var(--border);
+            background: var(--surface-container-low);
+            color: var(--on-surface-variant);
+            box-shadow: 0 2px 6px rgba(4, 30, 73, 0.04);
+        }
+        .stat-chip .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .stat-chip.rep-chip {
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+            color: var(--amber-text);
+        }
+        .stat-chip.rep-chip .stat-dot { background: var(--amber-badge); }
+        .stat-chip.miss-chip {
+            background: var(--surface-container-high);
+            color: var(--on-surface-variant);
+        }
+        .stat-chip.miss-chip.has-missing {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #dc2626;
+        }
+        .stat-chip.miss-chip .stat-dot { background: #ef4444; }
+        @media (prefers-color-scheme: dark) {
+            .stat-chip.miss-chip.has-missing {
+                color: #fca5a5;
+            }
+        }
+
+        /* Fixed header + search in Swap Modal, only #workerList scrolls */
+        #swapModal #modalContainer {
+            display: flex;
+            flex-direction: column;
+            height: 82vh;
+            min-height: 82vh;
+            max-height: 82vh;
+            overflow: hidden;
+            padding: 12px 20px 0;
+        }
+        #swapModal .swap-header-fixed {
+            flex-shrink: 0;
+        }
+        #swapModal #search-wrapper {
+            position: relative;
+            top: auto;
+            flex-shrink: 0;
+            background: var(--surface-container-low);
+            padding-bottom: 12px;
+            margin-top: 0;
+        }
+        #swapModal #workerList {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding-bottom: calc(28px + env(safe-area-inset-bottom));
+        }
+        #swapModal .worker-item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px !important;
+            border-radius: 18px !important;
+            margin-bottom: 5px !important;
+            background: var(--surface-container);
+            border: 1px solid var(--border);
+        }
+        #swapModal .worker-item-row .avatar-circle {
+            width: 38px;
+            height: 38px;
+            font-size: 13px;
+        }
+        #swapModal .worker-row-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+
+
+        /* --- M3 Expressive Info Tab (v17) --- */
+        .info-hero-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #2563eb 60%, #0077b6 100%);
+            color: #ffffff;
+            border-radius: 30px;
+            padding: 22px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 26px rgba(11, 87, 208, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .info-hero-title {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin: 0 0 4px;
+        }
+        .info-hero-sub {
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0.9;
+            margin: 0;
+        }
+        .info-version-pill {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .info-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .info-stat-card {
+            background: var(--surface-container-low);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 14px 10px;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+        }
+        .info-stat-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--on-surface);
+            line-height: 1.1;
+        }
+        .info-stat-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--on-surface-variant);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .info-actions-card {
+            background: var(--surface-container-low);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow-soft);
+            margin-top: 10px;
+        }
+        .info-actions-card h4 {
+            margin: 0 2px 4px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--on-surface-variant);
+        }
+        .btn-warn {
+            background: var(--amber-bg);
+            color: var(--amber-text);
+            border: 1px solid var(--amber-border);
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        @media (prefers-color-scheme: dark) {
+            .btn-danger { color: #fca5a5; }
+        }
+        .info-rep-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-rep-row:last-child { border-bottom: none; padding-bottom: 2px; }
+        .info-rep-del {
+            background: var(--surface-container-high);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            border-radius: 999px;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.18s var(--spring-expressive);
+        }
+        .info-rep-del:active { transform: scale(0.88); }
+
+
+        /* --- M3 Expressive Attendance Modal (v18.1 spacing fix) --- */
+        .check-box.checked svg { display: block; }
+        .check-box svg { display: none; }
+        .att-modal-sheet {
+            background: var(--surface-container-low);
+            width: 100%;
+            height: 88vh;
+            max-height: 88vh;
+            border-radius: 32px 32px 0 0;
+            padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-float);
+            animation: sheetUp 0.34s var(--spring);
+            overflow: hidden;
+        }
+        .att-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+        .att-modal-title {
+            font-weight: 800;
+            font-size: 21px;
+            letter-spacing: -0.4px;
+            margin: 0;
+        }
+        .att-counter-pill {
+            background: var(--primary-container);
+            color: var(--on-primary-container);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .att-close-btn {
+            cursor: pointer;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: var(--surface-container-high);
+            color: var(--on-surface);
+            font-size: 18px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.18s var(--spring-expressive);
+        }
+        .att-close-btn:active { transform: scale(0.88); }
+        .att-list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 2px 2px 8px;
+        }
+        .att-item-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: var(--surface-container);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.16s var(--spring-expressive), background 0.2s ease, border-color 0.2s ease;
+        }
+        .att-item-card:active { transform: scale(0.985); }
+        .att-item-card.is-checked {
+            background: color-mix(in srgb, var(--check-green) 14%, var(--surface-container));
+            border-color: rgba(30, 168, 85, 0.42);
+        }
+        .att-item-card .check-box {
+            margin-right: 0;
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .att-item-card .avatar-circle {
+            width: 40px !important;
+            height: 40px !important;
+            font-size: 13px !important;
+            flex-shrink: 0;
+        }
+        .att-item-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 0;
+        }
+        .att-item-place {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--on-surface-variant);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            line-height: 1.25;
+        }
+        .att-item-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--on-surface);
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .att-badge-12 {
+            background: var(--secondary-container);
+            color: var(--on-secondary-container);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: none;
+            white-space: nowrap;
+        }
+        .att-swap-btn {
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+            background: var(--surface-container-high);
+            color: var(--primary);
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.16s var(--spring-expressive), background 0.2s ease;
+        }
+        .att-swap-btn:active { transform: scale(0.9); }
+
+
+        /* --- M3 Expressive Dashboard Replacements & Info Lists (v18.4) --- */
+        .live-rep-card {
+            margin-top: -10px;
+            margin-bottom: 16px;
+            background: var(--surface-container-low);
+            border: 1px solid var(--amber-border);
+            border-radius: 28px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow-soft);
+        }
+        .live-rep-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .live-rep-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--amber-text);
+        }
+        .live-rep-pill {
+            background: var(--amber-bg);
+            color: var(--amber-text);
+            border: 1px solid var(--amber-border);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .live-rep-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 18px;
+            background: var(--amber-bg);
+            border: 1px solid color-mix(in srgb, var(--amber-border) 55%, transparent);
+            margin-bottom: 8px;
+        }
+        .live-rep-item:last-child { margin-bottom: 0; }
+        .live-rep-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .live-rep-place {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--amber-text);
+            opacity: 0.85;
+        }
+        .live-rep-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--on-surface);
+            line-height: 1.25;
+        }
+        .live-rep-sub {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--amber-text);
+            opacity: 0.85;
+        }
+        .info-att-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 18px;
+            background: var(--surface-container);
+            border: 1px solid var(--border);
+            margin-bottom: 7px;
+        }
+        .info-att-row:last-child { margin-bottom: 0; }
+        .info-att-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--check-green);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .info-att-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+            flex: 1;
+        }
+        .info-att-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--on-surface);
+        }
+        .info-att-place {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-rep-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 18px;
+            background: var(--amber-bg);
+            border: 1px solid color-mix(in srgb, var(--amber-border) 55%, transparent);
+            margin-bottom: 8px;
+        }
+        .info-rep-card:last-child { margin-bottom: 0; }
+        .info-rep-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+        .info-rep-top {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--amber-text);
+            opacity: 0.9;
+        }
+        .info-rep-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--on-surface);
+        }
+
+    </style>
+</head>
+<body onload="checkStorage()">
+
+<div id="toast">Копирано</div>
+<div id="ptr-indicator">Освежавам...</div>
+
+<div class="app-bar"><h1 id="page-title">Преглед</h1><span id="header-chip" class="header-chip"></span></div>
+
+<div class="main-content" id="scroll-area">
+    <div id="tab-u" class="tab-pane">
+        <div id="attendance-section"></div>
+        
+        <div id="dashboard-content"></div>
+        <div id="upload-section" class="card" style="text-align: center; border: 2px dashed var(--border); background: transparent; border-radius: 24px; padding: 20px;">
+            <p style="font-size: 11px; font-weight: 800; opacity: 0.5; margin-bottom: 12px; text-transform: uppercase;">Ажурирај распоред</p>
+            <label class="btn-action primary ripple" onclick="haptic(60); createRipple(event)" style="display: inline-block; cursor: pointer; padding: 14px 28px; width: auto;">
+                Изабери фајл <input type="file" id="fileInput" accept=".xlsx, .xls" class="hidden">
+            </label>
+        </div>
+    </div>
+
+    <div id="tab-s" class="tab-pane hidden">
+        <div class="controls" style="display:block; margin-bottom:6px;">
+            <select id="danSel" class="hidden" onchange="haptic(40); syncExpressiveControls(); renderList()"></select>
+            <select id="smenaSel" class="hidden" onchange="haptic(40); syncExpressiveControls(); renderList()">
+                <option value="1">Прва смена (07-15)</option>
+                <option value="2">Друга смена (15-23)</option>
+                <option value="3">Трећа смена (23-07)</option>
+                <option value="1.">Смена 1. (07-19)</option>
+                <option value="2.">Смена 2. (19-07)</option>
+            </select>
+
+            <div class="date-strip-wrap">
+                <div class="date-strip-header">
+                    <span id="date-strip-month" class="date-strip-month">Месец</span>
+                    <span class="date-strip-hint" onclick="jumpToToday()">Данас</span>
+                </div>
+                <div id="date-strip" class="date-strip"></div>
+            </div>
+
+            <div class="shift-bar-wrap" id="shift-bar">
+                <div id="shift-slider" class="shift-slider"></div>
+                <button type="button" class="shift-pill" data-smena="1" onclick="selectShiftPill('1', this)">
+                    <span class="s-code">1</span><span class="s-time">07–15</span>
+                </button>
+                <button type="button" class="shift-pill" data-smena="2" onclick="selectShiftPill('2', this)">
+                    <span class="s-code">2</span><span class="s-time">15–23</span>
+                </button>
+                <button type="button" class="shift-pill" data-smena="3" onclick="selectShiftPill('3', this)">
+                    <span class="s-code">3</span><span class="s-time">23–07</span>
+                </button>
+                <button type="button" class="shift-pill" data-smena="1." onclick="selectShiftPill('1.', this)">
+                    <span class="s-code">1.</span><span class="s-time">07–19</span>
+                </button>
+                <button type="button" class="shift-pill" data-smena="2." onclick="selectShiftPill('2.', this)">
+                    <span class="s-code">2.</span><span class="s-time">19–07</span>
+                </button>
+            </div>
+        </div>
+        <div id="plan-summary-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            <div id="plan-stats" style="font-size:12px; font-weight:700; opacity:0.75;"></div>
+        </div>
+        <div id="lista-prikaz"></div>
+        <div class="actions" id="action-buttons" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+            <button class="btn-action ripple" onclick="triggerBtnPop(event); copyToClipboard(event)">Копирај</button>
+            <button class="btn-action primary ripple" onclick="triggerBtnPop(event); shareList(event)">Подели</button>
+        </div>
+        <div class="actions hidden" id="action-buttons-12h" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; margin-bottom: 18px;">
+            <button class="btn-action ripple" style="border-color: var(--primary); color: var(--primary); font-size: 13px; padding: 14px;" onclick="triggerBtnPop(event); copy12hToClipboard(event)">Копирај 12h (19–07)</button>
+            <button class="btn-action ripple" style="border-color: var(--primary); color: var(--primary); font-size: 13px; padding: 14px;" onclick="triggerBtnPop(event); share12hList(event)">Подели 12h (19–07)</button>
+        </div>
+    </div>
+
+    <div id="tab-i" class="tab-pane hidden">
+        <div class="info-hero-card">
+            <div>
+                <h2 class="info-hero-title">Мој распоред</h2>
+                <p id="info-schedule-meta" class="info-hero-sub">Нема учитаног распореда</p>
+            </div>
+            <span class="info-version-pill">v4.9.8</span>
+        </div>
+
+        <div class="info-stats-grid">
+            <div class="info-stat-card">
+                <div id="info-stat-workers" class="info-stat-val">0</div>
+                <div class="info-stat-lbl">Службеника</div>
+            </div>
+            <div class="info-stat-card">
+                <div id="info-stat-reps" class="info-stat-val">0</div>
+                <div class="info-stat-lbl">Замена</div>
+            </div>
+            <div class="info-stat-card">
+                <div id="info-stat-att" class="info-stat-val">0</div>
+                <div class="info-stat-lbl">Прозивка</div>
+            </div>
+        </div>
+
+        <div id="info-attendance-preview" class="info-check-list hidden">
+            <h4>Актуелна прозивка</h4>
+            <div id="info-check-items"></div>
+        </div>
+
+        <div id="info-replacements-preview" class="info-check-list hidden">
+            <h4>Замене у учитаном месецу</h4>
+            <div id="info-replacements-items"></div>
+        </div>
+
+        <div class="info-actions-card">
+            <h4>Одржавање података</h4>
+            <button onclick="triggerBtnPop(event); clearReplacements()" class="btn-action btn-warn ripple" style="width:100%; cursor: pointer;">Поништи све замене</button>
+            <button onclick="triggerBtnPop(event); clearAppData()" class="btn-action btn-danger ripple" style="width:100%; cursor: pointer;">Обриши све податке</button>
+        </div>
+    </div>
+</div>
+
+<div id="swapModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; z-index: 1000; backdrop-filter: blur(8px);">
+    <div id="modalContainer">
+        <div class="swap-header-fixed">
+            <div class="sheet-handle"></div>
+            <div style="font-weight: 800; font-size: 21px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; letter-spacing: -0.4px;">
+                Замена <span onclick="closeModal()" style="cursor:pointer; padding: 4px 12px; font-size: 20px; border-radius: 999px; background: var(--surface-container-high);">✕</span>
+            </div>
+        </div>
+        <div id="search-wrapper">
+            <input type="text" id="worker-search" placeholder="Претражи колегу или место..." autocomplete="off" spellcheck="false" oninput="filterWorkers()">
+        </div>
+        <div id="workerList"></div>
+    </div>
+</div>
+
+<div id="attendanceModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; z-index: 1100; backdrop-filter: blur(8px);">
+    <div class="att-modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="att-modal-head">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h3 class="att-modal-title">Прозивка</h3>
+                <span id="attendance-counter" class="att-counter-pill">0 / 15</span>
+            </div>
+            <button type="button" class="att-close-btn" onclick="closeAttendanceModal()">✕</button>
+        </div>
+        <div id="attendanceList" class="att-list-scroll"></div>
+        <button class="btn-action primary ripple" style="width: 100%; flex-shrink: 0; position: relative; z-index: 10;" onclick="triggerBtnPop(event); closeAttendanceModal()">
+            Заврши
+        </button>
+    </div>
+</div>
+
+<div id="smart-hint"><span class="hint-pill" onclick="location.reload()">Смена је промењена. Освежите</span></div>
+
+<div class="nav">
+    <div class="nav-item active ripple" onclick="showTab('u', 'Преглед', this)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="nav-item ripple" onclick="showTab('s', 'План', this)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <div class="nav-item ripple" onclick="showTab('i', 'Инфо', this)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" cy="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+</div>
+<script>
+
+const AVATAR_COLORS = [
+    'linear-gradient(135deg, #0b57d0, #3b82f6)',
+    'linear-gradient(135deg, #006a6a, #14b8a6)',
+    'linear-gradient(135deg, #5b21b6, #8b5cf6)',
+    'linear-gradient(135deg, #b45309, #f59e0b)',
+    'linear-gradient(135deg, #be123c, #f43f5e)',
+    'linear-gradient(135deg, #1d4ed8, #6366f1)',
+    'linear-gradient(135deg, #047857, #10b981)'
+];
+function getAvatarMeta(name) {
+    const clean = String(name || '').trim();
+    if (!clean || clean === '—') return { initials: '—', bg: '', empty: true };
+    const parts = clean.split(/\s+/).filter(Boolean);
+    const initials = parts.length >= 2
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : clean.slice(0, 2).toUpperCase();
+    let hash = 0;
+    for (let i = 0; i < clean.length; i++) hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+    const bg = AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    return { initials, bg, empty: false };
+}
+function getShiftMoodClass(smena) {
+    if (smena === '2') return 'mood-2';
+    if (smena === '3' || smena === '2.') return 'mood-3';
+    return 'mood-1';
+}
+function updateHeaderChip() {
+    const chip = document.getElementById('header-chip');
+    if (!chip) return;
+    const now = new Date();
+    chip.innerText = `${now.getDate()}. ${MESECI[now.getMonth()].slice(0, 3)}.`;
+}
+
+let rawData = [];
+let replacements = {};
+let rasporedMeta = { mesec: null, godina: null };
+let attendanceStatus = JSON.parse(localStorage.getItem('attendance_status')) || {};
+
+const MESTA = ["Портирница", "Низводна глава", "Мост", "Узводна глава", "Разводно постројење", "Пут Кладово Текија", "Магацин Караташ", "Депонија Нови Сип", "Спортска хала", "Управна зграда", "Патрола 1", "Патрола 2", "Контролни центар", "Ремонтна база", "Командир обезбеђења"];
+const MESECI = ["Јануар", "Фебруар", "Март", "Април", "Мај", "Јун", "Јул", "Август", "Септембар", "Октобар", "Новембар", "Децембар"];
+
+function isSameShift(cell, selectedSmena) {
+    const c = String(cell || '').trim().toUpperCase();
+    const s = String(selectedSmena || '').trim().toUpperCase();
+    return c === s;
+}
+
+function isFutureSchedule() {
+    if (rasporedMeta.mesec === null || rasporedMeta.godina === null) return false;
+    const now = new Date();
+    const curVal = now.getFullYear() * 12 + now.getMonth();
+    const metaVal = rasporedMeta.godina * 12 + rasporedMeta.mesec;
+    return metaVal > curVal;
+}
+
+function resolveWorkerForSlot(mesto, dan, selectedSmena) {
+    const idx = dan - 1;
+    // Direct match first
+    const direct = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], selectedSmena));
+    if (direct) {
+        return { radnik: direct, effectiveSmena: selectedSmena, is12h: selectedSmena === '1.' || selectedSmena === '2.' };
+    }
+    // Smart fallback for 12h shifts (1. = 07-19, 2. = 19-07) when viewing 8h shifts
+    if (selectedSmena === '1') {
+        const r12 = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], '1.'));
+        if (r12) return { radnik: r12, effectiveSmena: '1.', is12h: true };
+    }
+    if (selectedSmena === '2') {
+        const active12h = getEffective12hShiftNow();
+        const rActive = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], active12h));
+        if (rActive) return { radnik: rActive, effectiveSmena: active12h, is12h: true };
+        const r12 = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], '2.'));
+        if (r12) return { radnik: r12, effectiveSmena: '2.', is12h: true };
+    }
+    if (selectedSmena === '3') {
+        const r12 = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], '2.'));
+        if (r12) return { radnik: r12, effectiveSmena: '2.', is12h: true };
+    }
+    return { radnik: null, effectiveSmena: selectedSmena, is12h: false };
+}
+
+function has12hNightShift(dan) {
+    return rawData.some(r => isSameShift(r.raspored[dan - 1], '2.'));
+}
+
+function getEffective12hShiftNow(nowDate = new Date()) {
+    const hour = nowDate.getHours();
+    return (hour >= 7 && hour < 19) ? '1.' : '2.';
+}
+
+let last12hWindow = getEffective12hShiftNow();
+
+function getSchedulePeriodKey() {
+    const now = new Date();
+    const y = rasporedMeta.godina !== null ? rasporedMeta.godina : now.getFullYear();
+    const m = rasporedMeta.mesec !== null ? rasporedMeta.mesec : now.getMonth();
+    return `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+
+function getRepKey(dan, smena, mesto) {
+    return `${getSchedulePeriodKey()}-${dan}-${smena}-${mesto}`;
+}
+
+function getReplacementValue(dan, smena, mesto) {
+    const scopedKey = getRepKey(dan, smena, mesto);
+    if (replacements[scopedKey] !== undefined) return replacements[scopedKey];
+    const legacyKey = `${dan}-${smena}-${mesto}`;
+    return replacements[legacyKey] || '';
+}
+
+function setReplacementValue(dan, smena, mesto, workerName) {
+    const scopedKey = getRepKey(dan, smena, mesto);
+    replacements[scopedKey] = workerName;
+    delete replacements[`${dan}-${smena}-${mesto}`];
+}
+
+function getAttKey(dan, smena, mesto) {
+    return `${getSchedulePeriodKey()}-${dan}-${smena}-${mesto}`;
+}
+
+function getAttendanceValue(dan, smena, mesto) {
+    const scopedKey = getAttKey(dan, smena, mesto);
+    if (attendanceStatus[scopedKey] !== undefined) return attendanceStatus[scopedKey];
+    const legacyKey = `${dan}-${smena}-${mesto}`;
+    return Boolean(attendanceStatus[legacyKey]);
+}
+
+function toggleAttendanceValue(dan, smena, mesto) {
+    const scopedKey = getAttKey(dan, smena, mesto);
+    const nextVal = !getAttendanceValue(dan, smena, mesto);
+    attendanceStatus[scopedKey] = nextVal;
+    delete attendanceStatus[`${dan}-${smena}-${mesto}`];
+}
+
+function getCurrentMonthReplacements() {
+    const prefix = `${getSchedulePeriodKey()}-`;
+    const entries = [];
+    Object.keys(replacements).forEach(key => {
+        const val = replacements[key];
+        if (!val) return;
+        if (key.startsWith(prefix)) {
+            const rest = key.slice(prefix.length);
+            const parts = rest.split('-');
+            if (parts.length >= 3) {
+                const dan = parts[0];
+                const smena = parts[1];
+                const mesto = parts.slice(2).join('-');
+                entries.push({ key, dan, smena, mesto, val });
+            }
+        } else if (/^\d+-[^-]+-.+$/.test(key)) {
+            const parts = key.split('-');
+            entries.push({ key, dan: parts[0], smena: parts[1], mesto: parts.slice(2).join('-'), val });
+        }
+    });
+    return entries;
+}
+
+function getWorkerSameDayShifts(workerName, dan, excludeMesto, excludeSmena) {
+    const idx = dan - 1;
+    const found = [];
+    rawData.forEach(r => {
+        if (r.ime !== workerName) return;
+        const code = String(r.raspored[idx] || '').trim();
+        if (!code || code === '—' || code === '-') return;
+        if (r.mesto === excludeMesto && String(code).toUpperCase() === String(excludeSmena).toUpperCase()) return;
+        found.push(`${r.mesto} (${code})`);
+    });
+    return found;
+}
+
+// --- ЛОГИКА ЗА ПРОЗИВКУ ---
+
+function getAttendanceWindowInfo(nowDate = new Date()) {
+    const dan = nowDate.getDate();
+    const time = nowDate.getHours() * 60 + nowDate.getMinutes();
+    const has12hToday = rawData.some(r => {
+        const c = String(r.raspored[dan - 1] || '').trim().toUpperCase();
+        return c === '1.' || c === '2.';
+    });
+    const windows = [
+        { start: 7 * 60, end: 7 * 60 + 30, smena: has12hToday ? '1.' : '1', label: '07:00–07:30' },
+        { start: 15 * 60, end: 15 * 60 + 30, smena: '2', label: '15:00–15:30' },
+        { start: 19 * 60, end: 19 * 60 + 30, smena: '2.', label: '19:00–19:30 · 12h' },
+        { start: 23 * 60, end: 23 * 60 + 30, smena: has12hToday ? '2.' : '3', label: '23:00–23:30' }
+    ];
+    const active = windows.find(w => time >= w.start && time <= w.end);
+    if (!active) return null;
+    if (active.smena === '2.' && !has12hToday) return null;
+    return active;
+}
+
+function checkAttendanceTime() {
+    if (rawData.length === 0) return;
+    if (isFutureSchedule()) {
+        document.getElementById('attendance-section').innerHTML = "";
+        updateInfoAttendance();
+        return;
+    }
+    const win = getAttendanceWindowInfo(new Date());
+    const container = document.getElementById('attendance-section');
+    
+    if (win) {
+        container.innerHTML = `
+            <div class="attendance-card ripple" onclick="openAttendanceModal()">
+                <div class="attendance-info">
+                    <h3>Прозивка у току · ${win.label}</h3>
+                    <p>Означите присутне службенике</p>
+                </div>
+                <div style="color:#ffffff; display:flex; align-items:center;">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+            </div>`;
+    } else {
+        container.innerHTML = "";
+    }
+    updateInfoAttendance();
+}
+
+let attendanceSwapContext = null;
+
+function openAttendanceSwap(dan, smena, mesto) {
+    const listEl = document.getElementById('attendanceList');
+    attendanceSwapContext = {
+        dan,
+        smena,
+        mesto,
+        scrollTop: listEl ? listEl.scrollTop : 0
+    };
+    const danSel = document.getElementById('danSel');
+    if (danSel) danSel.value = String(dan);
+    openSwap(mesto, smena);
+}
+
+function openAttendanceModal() {
+    const list = document.getElementById('attendanceList');
+    list.innerHTML = "";
+    const now = new Date();
+    const dan = now.getDate();
+    const win = getAttendanceWindowInfo(now);
+    const smena = win ? win.smena : getCurrentSmena();
+
+    let checkedCount = 0;
+    MESTA.forEach(m => {
+        const slot = resolveWorkerForSlot(m, dan, smena);
+        const effSmena = slot.effectiveSmena;
+        const radnik = slot.radnik;
+        const originalIme = radnik ? radnik.ime : "—";
+        const replaced = getReplacementValue(dan, effSmena, m);
+        
+        const isChecked = getAttendanceValue(dan, effSmena, m);
+        if (isChecked) checkedCount++;
+
+        const av = getAvatarMeta(replaced || originalIme);
+        const badge12 = slot.is12h ? `<span class="att-badge-12">12h · ${effSmena === '1.' ? '07–19' : '19–07'}</span>` : '';
+        const nameHtml = replaced
+            ? `${replaced}<div style="font-size:12px; font-weight:600; opacity:0.68; margin-top:2px;">уместо ${originalIme}</div>`
+            : originalIme;
+
+        const item = document.createElement('div');
+        item.className = `att-item-card ripple ${isChecked ? 'is-checked' : ''}`;
+        item.onclick = (e) => {
+            if (e.target && e.target.closest('.att-swap-btn')) return;
+            toggleCheck(dan, effSmena, m);
+        };
+        item.innerHTML = `
+            <div class="check-box ${isChecked ? 'checked' : ''}">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke-width="3.2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div class="avatar-circle ${av.empty ? 'empty' : ''}" style="${av.bg ? 'background:' + av.bg : ''}">${av.initials}</div>
+            <div class="att-item-meta">
+                <span class="att-item-place">${m}${badge12}</span>
+                <span class="att-item-name">${nameHtml}</span>
+            </div>
+            <button type="button" class="att-swap-btn" onclick="event.stopPropagation(); openAttendanceSwap(${dan}, '${effSmena}', '${m.replace(/'/g, "\'")}')">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M16 3l4 4-4 4M20 7H8M8 21l-4-4 4-4M4 17h12"/></svg>
+                Замени
+            </button>`;
+        list.appendChild(item);
+    });
+
+    const counter = document.getElementById('attendance-counter');
+    if (counter) counter.innerText = `${checkedCount} / ${MESTA.length}`;
+
+    const modal = document.getElementById('attendanceModal');
+    modal.style.display = 'flex';
+    haptic(40);
+}
+
+function toggleCheck(dan, smena, mesto) {
+    const listEl = document.getElementById('attendanceList');
+    const prevScroll = listEl ? listEl.scrollTop : 0;
+    toggleAttendanceValue(dan, smena, mesto);
+    localStorage.setItem('attendance_status', JSON.stringify(attendanceStatus));
+    haptic(30);
+    openAttendanceModal();
+    const updatedList = document.getElementById('attendanceList');
+    if (updatedList) updatedList.scrollTop = prevScroll;
+    updateInfoAttendance();
+}
+
+function closeAttendanceModal() {
+    document.getElementById('attendanceModal').style.display = 'none';
+    haptic(20);
+}
+
+function updateInfoAttendance() {
+    const infoCont = document.getElementById('info-attendance-preview');
+    const itemsCont = document.getElementById('info-check-items');
+    if (!infoCont || !itemsCont) return;
+
+    const dan = new Date().getDate();
+    const smena = getCurrentSmena();
+    itemsCont.innerHTML = "";
+    let count = 0;
+
+    MESTA.forEach(m => {
+        if (getAttendanceValue(dan, smena, m)) {
+            count++;
+            const radnik = rawData.find(r => r.mesto === m && isSameShift(r.raspored[dan-1], smena));
+            const originalIme = radnik ? radnik.ime : "—";
+            const replaced = getReplacementValue(dan, smena, m);
+            const ime = replaced || originalIme;
+            const av = getAvatarMeta(ime);
+            itemsCont.innerHTML += `
+                <div class="info-att-row">
+                    <span class="info-att-check">✓</span>
+                    <div class="avatar-circle ${av.empty ? 'empty' : ''}" style="width:34px; height:34px; font-size:12px; ${av.bg ? 'background:' + av.bg : ''}">${av.initials}</div>
+                    <div class="info-att-meta">
+                        <span class="info-att-name">${ime}</span>
+                        <span class="info-att-place">${m}</span>
+                    </div>
+                </div>`;
+        }
+    });
+    renderInfoReplacements();
+
+    const metaEl = document.getElementById('info-schedule-meta');
+    if (metaEl) {
+        metaEl.innerText = rasporedMeta.mesec !== null
+            ? `Распоред: ${MESECI[rasporedMeta.mesec]} ${rasporedMeta.godina || ''}`.trim()
+            : 'Нема учитаног распореда';
+    }
+    const wEl = document.getElementById('info-stat-workers');
+    if (wEl) wEl.innerText = new Set(rawData.map(r => r.ime)).size;
+    const rEl = document.getElementById('info-stat-reps');
+    if (rEl) rEl.innerText = getCurrentMonthReplacements().length;
+    const aEl = document.getElementById('info-stat-att');
+    if (aEl) aEl.innerText = count;
+
+    if (count > 0) {
+        infoCont.classList.remove('hidden');
+    } else {
+        infoCont.classList.add('hidden');
+    }
+}
+
+function filterWorkers() {
+    const query = document.getElementById('worker-search').value.toLowerCase();
+    const items = document.querySelectorAll('#workerList .worker-item-row');
+    items.forEach(item => {
+        const text = item.innerText.toLowerCase();
+        item.style.display = text.includes(query) ? 'flex' : 'none';
+    });
+}
+
+function haptic(pattern = 30) { if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(pattern); }
+function createRipple(event) {
+    const button = event.currentTarget;
+    const circle = document.createElement("span");
+    const diameter = Math.max(button.clientWidth, button.clientHeight);
+    circle.style.width = circle.style.height = `${diameter}px`;
+    circle.style.left = `${event.clientX - button.getBoundingClientRect().left - diameter/2}px`;
+    circle.style.top = `${event.clientY - button.getBoundingClientRect().top - diameter/2}px`;
+    circle.classList.add("ripple-effect");
+    button.appendChild(circle);
+    setTimeout(() => circle.remove(), 600);
+}
+
+let lastCheckedSmena = getCurrentSmena();
+function sync12hTransition(forceRender = false) {
+    const current12h = getEffective12hShiftNow();
+    if (current12h !== last12hWindow || forceRender) {
+        last12hWindow = current12h;
+        if (rawData.length > 0) {
+            renderDashboard();
+            const planTab = document.getElementById('tab-s');
+            if (planTab && !planTab.classList.contains('hidden')) {
+                renderList();
+            }
+        }
+    }
+}
+
+function checkSmenaChange() {
+    const current = getCurrentSmena();
+    if (current !== lastCheckedSmena) {
+        document.getElementById('smart-hint').style.display = 'block';
+        attendanceStatus = {};
+        localStorage.removeItem('attendance_status');
+        lastCheckedSmena = current;
+    }
+    sync12hTransition(false);
+    checkAttendanceTime();
+}
+setInterval(checkSmenaChange, 30000);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        sync12hTransition(true);
+        checkAttendanceTime();
+    }
+});
+
+function checkStorage() {
+    const saved = localStorage.getItem('raspored_data');
+    const savedReplacements = localStorage.getItem('rucne_zamene');
+    if (savedReplacements) replacements = JSON.parse(savedReplacements);
+    const savedMeta = localStorage.getItem('raspored_meta');
+    if (savedMeta) {
+        try { rasporedMeta = JSON.parse(savedMeta); } catch (e) {}
+    }
+    if (saved) {
+        rawData = JSON.parse(saved);
+        document.getElementById('upload-section').classList.add('hidden');
+        setupFilters();
+        renderDashboard();
+    } else {
+        document.getElementById('upload-section').classList.remove('hidden');
+        document.getElementById('dashboard-content').innerHTML = `<div class="welcome-card"><h2>Добродошли</h2><p>Учитајте распоред да бисте почели.</p></div>`;
+    }
+}
+
+function getCurrentSmena() {
+    const now = new Date();
+    const hour = now.getHours();
+    const has12hToday = rawData.some(r => r.raspored[now.getDate() - 1] === '1.' || r.raspored[now.getDate() - 1] === '2.');
+    if (has12hToday) {
+        if (hour >= 7 && hour < 19) return '1.';
+        return '2.';
+    }
+    if (hour >= 15 && hour < 23) return "2";
+    if (hour >= 23 || hour < 7) return "3";
+    return "1";
+}
+
+function renderDashboard() {
+    const now = new Date();
+    const dan = now.getDate();
+    const smena = getCurrentSmena();
+    const hour = now.getHours();
+    
+    let greeting = "Добар дан";
+    if (hour >= 5 && hour < 10) greeting = "Добро јутро";
+    else if (hour >= 18 && hour < 22) greeting = "Добро вече";
+    else if (hour >= 22 || hour < 5) greeting = "Радна ноћ – Срећан рад";
+
+    const smenaNaziv = smena === "1" ? "ПРВА" : (smena === "2" ? "ДРУГА" : (smena === "3" ? "ТРЕЋА" : (smena === "1." ? "1. (07-19)" : "2. (19-07)")));
+
+    let previewHtml = "";
+    ["Портирница", "Патрола 1", "Патрола 2"].forEach(m => {
+        const slot = resolveWorkerForSlot(m, dan, smena);
+        const radnik = slot.radnik;
+        const effSmena = slot.effectiveSmena;
+        const ime = getReplacementValue(dan, effSmena, m) || (radnik ? radnik.ime : "—");
+        previewHtml += `<div class="mini-row"><span class="mini-mesto">${m}</span><span class="mini-ime">${ime}</span></div>`;
+    });
+
+    let zameneItems = [];
+    MESTA.forEach(m => {
+        const slot = resolveWorkerForSlot(m, dan, smena);
+        const radnik = slot.radnik;
+        const effSmena = slot.effectiveSmena;
+        const originalIme = radnik ? radnik.ime : "—";
+        const replaced = getReplacementValue(dan, effSmena, m);
+        if (replaced) {
+            const av = getAvatarMeta(replaced);
+            zameneItems.push(`
+                <div class="live-rep-item">
+                    <div class="avatar-circle ${av.empty ? 'empty' : ''}" style="width:36px; height:36px; font-size:12px; ${av.bg ? 'background:' + av.bg : ''}">${av.initials}</div>
+                    <div class="live-rep-meta">
+                        <span class="live-rep-place">${m}</span>
+                        <span class="live-rep-name">${replaced}</span>
+                        <span class="live-rep-sub">уместо ${originalIme}</span>
+                    </div>
+                </div>`);
+        }
+    });
+    const zameneHtml = zameneItems.join('');
+
+    if (isFutureSchedule()) {
+        const mNaziv = MESECI[rasporedMeta.mesec];
+        const god = rasporedMeta.godina || '';
+        updateHeaderChip();
+        document.getElementById('dashboard-content').innerHTML = `
+            <div class="welcome-card mood-1"><h2>${greeting}!</h2><p>Данас је ${dan}. ${MESECI[now.getMonth()]}.<br>Учитан је будући распоред за <b>${mNaziv} ${god}</b>.</p></div>
+            <div class="live-preview">
+                <div class="live-header"><span>Будући распоред</span></div>
+                <p style="font-size:13px; font-weight:600; opacity:0.8; margin:0 0 14px; line-height:1.4;">Активне смене и прозивка за овај фајл почињу 1. ${mNaziv.toLowerCase()}а ${god}.</p>
+                <button class="btn-action primary ripple" style="width:100%;" onclick="openFuturePlan()">Прегледај план за ${mNaziv}</button>
+            </div>
+        `;
+    } else {
+        updateHeaderChip();
+        document.getElementById('dashboard-content').innerHTML = `
+            <div class="welcome-card ${getShiftMoodClass(smena)}"><h2>${greeting}!</h2><p>Данас је ${dan}. ${MESECI[now.getMonth()]}. Смена: <b>${smenaNaziv}</b>${rasporedMeta.mesec !== null ? `<br><small style="opacity:0.75">Распоред: ${MESECI[rasporedMeta.mesec]} ${rasporedMeta.godina || ''}</small>` : ''}</p></div>
+            <div class="live-preview"><div class="live-header"><span>Тренутно на дужности</span><div class="live-dot"></div></div>${previewHtml}</div>
+            ${zameneHtml ? `<div class="live-rep-card"><div class="live-rep-header"><span class="live-rep-title">Активне замене у смени</span><span class="live-rep-pill">${zameneItems.length}</span></div>${zameneHtml}</div>` : ''}
+        `;
+    }
+    checkAttendanceTime();
+}
+
+document.getElementById('fileInput').onchange = function(e) {
+    const reader = new FileReader();
+    reader.onload = function(ex) {
+        const data = new Uint8Array(ex.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        rawData = [];
+
+        const mapMesto = (rawLabel) => {
+            const t = String(rawLabel || '').toUpperCase().replace(/\s+/g, ' ').trim();
+            if (!t) return '';
+            if (t.includes('ПОРТИРНИЦА')) return 'Портирница';
+            if (t.includes('НИЗВОДНА')) return 'Низводна глава';
+            if (t.includes('МОСТ')) return 'Мост';
+            if (t.includes('УЗВОДНА')) return 'Узводна глава';
+            if (t.includes('РАЗВОДНО')) return 'Разводно постројење';
+            if (t.includes('ТЕКИЈА') || t.includes('КЛАДОВО-ТЕКИЈА')) return 'Пут Кладово Текија';
+            if (t.includes('МАГАЦИН')) return 'Магацин Караташ';
+            if (t.includes('ДЕПОНИЈА')) return 'Депонија Нови Сип';
+            if (t.includes('СПОРТСКА')) return 'Спортска хала';
+            if (t.includes('УПРАВН')) return 'Управна зграда';
+            if (t.includes('ПАТРОЛА 1')) return 'Патрола 1';
+            if (t.includes('ПАТРОЛА 2')) return 'Патрола 2';
+            if (t.includes('КОНТРОЛНИ') || t.includes('КОНТОРЛНИ')) return 'Контролни центар';
+            if (t.includes('РЕМОНТНА')) return 'Ремонтна база';
+            if (t.includes('КОМАНДИР')) return 'Командир обезбеђења';
+            return String(rawLabel).trim();
+        };
+
+        const normalizeShift = (val) => {
+            if (val === null || val === undefined) return '';
+            return String(val).trim().toUpperCase();
+        };
+
+        rasporedMeta = { mesec: null, godina: null };
+        wb.SheetNames.forEach(sheetName => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+            let currentMesto = '';
+
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                const rowStr = (rows[i] || []).join(' ').toUpperCase();
+                MESECI.forEach((mNaziv, mIdx) => {
+                    if (rasporedMeta.mesec === null && rowStr.includes(mNaziv.toUpperCase())) {
+                        rasporedMeta.mesec = mIdx;
+                    }
+                });
+                const yrMatch = rowStr.match(/\b(20\d{2})\b/);
+                if (rasporedMeta.godina === null && yrMatch) {
+                    rasporedMeta.godina = parseInt(yrMatch[1], 10);
+                }
+            }
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || row.length < 4) continue;
+
+                const r0 = String(row[0] ?? '').trim();
+                if (r0.toUpperCase().includes('ШТИЋЕНА ПОЗИЦИЈА') && i + 1 < rows.length) {
+                    const mapped = mapMesto(rows[i + 1][1]);
+                    if (mapped) currentMesto = mapped;
+                    continue;
+                }
+
+                const ime = String(row[2] ?? '').trim();
+                if (/^\d+$/.test(r0) && ime.length > 2 && currentMesto) {
+                    const raspored = row.slice(3, 34).map(normalizeShift);
+                    rawData.push({ ime, mesto: currentMesto, raspored });
+                }
+            }
+        });
+
+        localStorage.setItem('raspored_data', JSON.stringify(rawData));
+        localStorage.setItem('raspored_meta', JSON.stringify(rasporedMeta));
+        document.getElementById('upload-section').classList.add('hidden');
+        setupFilters();
+        renderDashboard();
+        haptic([60, 40, 60]);
+    };
+    reader.readAsArrayBuffer(e.target.files[0]);
+};
+
+
+const DANI_KRATKO = ["Нед", "Пон", "Уто", "Сре", "Чет", "Пет", "Суб"];
+const SHIFT_ORDER = ["1", "2", "3", "1.", "2."];
+
+function buildDateStrip() {
+    const strip = document.getElementById('date-strip');
+    const monthLbl = document.getElementById('date-strip-month');
+    const danSel = document.getElementById('danSel');
+    if (!strip || !danSel) return;
+
+    const now = new Date();
+    const activeMonth = rasporedMeta.mesec !== null ? rasporedMeta.mesec : now.getMonth();
+    const activeYear = rasporedMeta.godina !== null ? rasporedMeta.godina : now.getFullYear();
+    const maxDays = danSel.options.length || 31;
+    const selectedDay = parseInt(danSel.value, 10) || 1;
+    const isCurrentMonth = (activeMonth === now.getMonth() && activeYear === now.getFullYear());
+
+    if (monthLbl) monthLbl.innerText = `${MESECI[activeMonth]} ${activeYear}`;
+    strip.innerHTML = '';
+
+    for (let i = 1; i <= maxDays; i++) {
+        const dObj = new Date(activeYear, activeMonth, i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-pill' + (i === selectedDay ? ' active' : '') + (isCurrentMonth && i === now.getDate() ? ' is-today' : '');
+        btn.dataset.day = String(i);
+        btn.innerHTML = `<span class="dow">${DANI_KRATKO[dObj.getDay()]}</span><span class="dom">${i}</span>`;
+        btn.onclick = () => selectDayPill(i, btn);
+        strip.appendChild(btn);
+    }
+
+    const activeBtn = strip.querySelector('.day-pill.active');
+    if (activeBtn) {
+        setTimeout(() => activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 40);
+    }
+}
+
+function selectDayPill(day, btn) {
+    const danSel = document.getElementById('danSel');
+    if (!danSel) return;
+    danSel.value = String(day);
+    document.querySelectorAll('#date-strip .day-pill').forEach(p => p.classList.remove('active'));
+    if (btn) {
+        btn.classList.add('active');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    haptic(35);
+    renderList();
+}
+
+function jumpToToday() {
+    const danSel = document.getElementById('danSel');
+    if (!danSel) return;
+    const target = isFutureSchedule() ? 1 : new Date().getDate();
+    danSel.value = String(target);
+    const btn = document.querySelector(`#date-strip .day-pill[data-day="${target}"]`);
+    selectDayPill(target, btn);
+}
+
+function selectShiftPill(smena, el) {
+    const smenaSel = document.getElementById('smenaSel');
+    if (!smenaSel) return;
+    smenaSel.value = smena;
+    syncShiftPills();
+    if (el) {
+        el.classList.remove('m3-pop');
+        void el.offsetWidth;
+        el.classList.add('m3-pop');
+    }
+    haptic(35);
+    renderList();
+}
+
+function syncShiftPills() {
+    const smenaSel = document.getElementById('smenaSel');
+    const slider = document.getElementById('shift-slider');
+    if (!smenaSel) return;
+    const val = smenaSel.value;
+    let activePill = null;
+    document.querySelectorAll('#shift-bar .shift-pill').forEach(p => {
+        const isActive = p.dataset.smena === val;
+        p.classList.toggle('active', isActive);
+        if (isActive) activePill = p;
+    });
+    if (slider && activePill) {
+        slider.style.width = `${activePill.offsetWidth}px`;
+        slider.style.transform = `translateX(${activePill.offsetLeft}px)`;
+    }
+}
+
+function syncExpressiveControls() {
+    buildDateStrip();
+    syncShiftPills();
+}
+
+function triggerBtnPop(e) {
+    if (!e || !e.currentTarget) return;
+    const el = e.currentTarget;
+    el.classList.remove('m3-pop');
+    void el.offsetWidth;
+    el.classList.add('m3-pop');
+}
+
+function setupFilters() {
+    const sel = document.getElementById('danSel'); if(!sel) return; sel.innerHTML = "";
+    const now = new Date();
+    const maxDays = rawData.length ? Math.max(...rawData.map(r => r.raspored.length)) : 31;
+    const activeMonth = rasporedMeta.mesec !== null ? rasporedMeta.mesec : now.getMonth();
+    for(let i=1; i<=maxDays; i++) {
+        let opt = document.createElement('option');
+        opt.value = i; opt.innerText = `${i}. ${MESECI[activeMonth]}`;
+        sel.appendChild(opt);
+    }
+    sel.value = isFutureSchedule() ? 1 : now.getDate();
+    document.getElementById('smenaSel').value = isFutureSchedule() ? "1" : getCurrentSmena();
+    syncExpressiveControls();
+}
+
+function getNight12hHandover(mesto, dan, currentActiveName) {
+    const idx = dan - 1;
+    const rNight = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[idx], '2.'));
+    const replacedNight = getReplacementValue(dan, '2.', mesto);
+    const nightName = replacedNight || (rNight ? rNight.ime : '');
+    if (!nightName) return null;
+    if (currentActiveName && nightName.trim().toUpperCase() === currentActiveName.trim().toUpperCase()) return null;
+    return { name: nightName, isReplaced: Boolean(replacedNight) };
+}
+
+function renderList() {
+    const dan = parseInt(document.getElementById('danSel').value);
+    const smena = document.getElementById('smenaSel').value;
+    const container = document.getElementById('lista-prikaz');
+    container.innerHTML = "";
+    let missingCount = 0;
+    let replacedCount = 0;
+
+    MESTA.forEach(m => {
+        const slot = resolveWorkerForSlot(m, dan, smena);
+        const radnik = slot.radnik;
+        const effSmena = slot.effectiveSmena;
+        const originalIme = radnik ? radnik.ime : "—";
+        const isReplaced = getReplacementValue(dan, effSmena, m);
+        const activeName = isReplaced || originalIme;
+        if (originalIme === "—" && !isReplaced) missingCount++;
+        if (isReplaced) replacedCount++;
+
+        const displayName = isReplaced ? `${isReplaced} <small style="opacity:0.6">уместо</small> ${originalIme}` : originalIme;
+        const badge12 = slot.is12h ? `<span class="badge-12h">12h · ${effSmena === '1.' ? '07–19' : '19–07'}</span>` : '';
+        const badgeRep = isReplaced ? `<span class="badge-rep">Замена</span>` : '';
+        const handover19 = (smena === '2' && effSmena !== '2.') ? getNight12hHandover(m, dan, activeName) : null;
+        const handoverHtml = handover19
+            ? `<span class="handover-19" data-handover-19="1">↳ 19–07: <b>${handover19.name}</b>${handover19.isReplaced ? ' <small style="opacity:0.75">(замена)</small>' : ''}</span>`
+            : '';
+        const av = getAvatarMeta(activeName);
+        const rowIndex = MESTA.indexOf(m);
+
+        const row = document.createElement('div');
+        row.className = `mesto-row ripple ${isReplaced ? 'has-replacement' : ''}`;
+        row.style.animationDelay = `${Math.min(rowIndex * 24, 300)}ms`;
+        row.onclick = (e) => {
+            haptic(30);
+            createRipple(e);
+            if (e.target && e.target.closest('[data-handover-19="1"]')) {
+                openSwap(m, '2.');
+            } else {
+                openSwap(m, effSmena);
+            }
+        };
+        row.innerHTML = `<div class="avatar-circle ${av.empty ? 'empty' : ''}" style="${av.bg ? 'background:' + av.bg : ''}">${av.initials}</div>
+            <div class="mesto-info">
+                <span class="mesto-name">${m}${badge12}${badgeRep}</span>
+                <span class="worker-name">${displayName}</span>
+                ${handoverHtml}
+                ${originalIme !== "—" ? `<span class="swap-hint"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Замени</span>` : ''}
+            </div>
+            <div style="opacity:0.35; flex-shrink:0;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></div>`;
+        container.appendChild(row);
+    });
+
+    const statsEl = document.getElementById('plan-stats');
+    if (statsEl) {
+        statsEl.innerHTML = `
+            <span class="stat-chip rep-chip"><span class="stat-dot"></span>Замене: <b>${replacedCount}</b></span>
+            <span class="stat-chip miss-chip ${missingCount > 0 ? 'has-missing' : ''}"><span class="stat-dot"></span>Непокривено: <b>${missingCount}</b></span>
+        `;
+    }
+    document.getElementById('action-buttons').style.display = 'grid';
+    const btn12 = document.getElementById('action-buttons-12h');
+    if (btn12) {
+        if (has12hNightShift(dan)) {
+            btn12.classList.remove('hidden');
+        } else {
+            btn12.classList.add('hidden');
+        }
+    }
+}
+
+
+const MALE_A_EXCEPTIONS = new Set([
+    "НИКОЛА","ЛУКА","НЕМАЊА","САША","ИЛИЈА","КОСТА","АЛЕКСА","МАТИЈА",
+    "СТЕВА","ПЕРА","ЈОЦА","ЂУРА","МИКА","ЖИКА","ЂОКА","БАТА","ГАГА",
+    "МИША","ДАКА","МИЋА","ТОМА","САВА","ЛУКИЈА","ВАЊА","НИКИЦА",
+    "NIKOLA","LUKA","NEMANJA","SASA","SAŠA","ILIJA","KOSTA","ALEKSA","MATIJA",
+    "STEVA","PERA","JOCA","DJURA","ĐURA","MIKA","ZIKA","ŽIKA","DJOKA","ĐOKA",
+    "BATA","GAGA","MISA","MIŠA","DAKA","MICA","MIĆA","TOMA","SAVA","VANJA"
+]);
+function isFemaleName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return false;
+    for (const rawPart of parts) {
+        const p = rawPart.replace(/[^а-яА-ЯђЂјЈљЉњЊћЋџЏa-zA-ZčćžšđČĆŽŠĐ]/g, '').toUpperCase();
+        if (p.length < 3) continue;
+        if (/(ИЋ|IĆ|ОВ|OV|ЕВ|EV|СКИ|SKI)$/.test(p)) continue;
+        if (MALE_A_EXCEPTIONS.has(p)) return false;
+        if (p.endsWith('А') || p.endsWith('A')) return true;
+        if (["ИНЕС","ДОРИС","ИРИС","КАРМЕН","INES","DORIS","IRIS","KARMEN"].includes(p)) return true;
+        return false;
+    }
+    return false;
+}
+
+function openSwap(mesto, overrideSmena) {
+    const listCont = document.getElementById('workerList');
+    listCont.innerHTML = "";
+    const searchInput = document.getElementById('worker-search');
+    searchInput.value = ""; 
+    
+    const dan = parseInt(document.getElementById('danSel').value);
+    const smenaTrenutna = overrideSmena || document.getElementById('smenaSel').value;
+    const allWorkers = [...new Set(rawData.map(r => r.ime))].sort();
+
+    allWorkers.forEach(w => {
+        let isTired = false;
+        if(dan > 1 && (smenaTrenutna === "1" || smenaTrenutna === "1.")) {
+            const radioJuče = rawData.find(r => r.ime === w && (isSameShift(r.raspored[dan-2], "3") || isSameShift(r.raspored[dan-2], "2.")));
+            if(radioJuče) isTired = true;
+        }
+
+        const radnikInfo = rawData.find(r => r.ime === w);
+        const radnoMesto = radnikInfo ? radnikInfo.mesto : "Off";
+
+        const av = getAvatarMeta(w);
+        const div = document.createElement('div');
+        div.className = "ripple worker-item-row";
+
+        const avDiv = document.createElement('div');
+        avDiv.className = `avatar-circle ${av.empty ? 'empty' : ''}`;
+        if (av.bg) avDiv.style.background = av.bg;
+        avDiv.innerText = av.initials;
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = "worker-row-meta";
+
+        const nameSpan = document.createElement('span');
+        nameSpan.innerText = w;
+        nameSpan.style.fontWeight = '700';
+        nameSpan.style.fontSize = '15px';
+        if(isTired) nameSpan.style.color = '#f59e0b';
+        
+        const placeSpan = document.createElement('span');
+        placeSpan.innerText = isTired ? `${radnoMesto} · ${isFemaleName(w) ? 'радила' : 'радио'} ноћну` : radnoMesto;
+        placeSpan.style.fontSize = '11.5px';
+        placeSpan.style.opacity = '0.68';
+        placeSpan.style.fontWeight = '600';
+
+        metaDiv.appendChild(nameSpan);
+        metaDiv.appendChild(placeSpan);
+        div.appendChild(avDiv);
+        div.appendChild(metaDiv);
+
+        div.onclick = (e) => {
+            haptic(40);
+            const radnikIzBaze = rawData.find(r => r.mesto === mesto && isSameShift(r.raspored[dan-1], smenaTrenutna));
+            const trenutniIme = getReplacementValue(dan, smenaTrenutna, mesto) || (radnikIzBaze ? radnikIzBaze.ime : "—");
+            const overlaps = getWorkerSameDayShifts(w, dan, mesto, smenaTrenutna);
+            if (overlaps.length > 0) {
+                if (!confirm(`Напомена: ${w} већ има смену овог дана (${overlaps.join(', ')}). Наставити са заменом?`)) {
+                    closeModal(); return;
+                }
+            }
+            
+            let rotiranaSmena = "";
+            ["1", "2", "3", "1.", "2."].forEach(s => {
+                if(s === smenaTrenutna) return;
+                const rS = rawData.find(rd => rd.mesto === mesto && isSameShift(rd.raspored[dan-1], s));
+                const imeUSmeni = getReplacementValue(dan, s, mesto) || (rS ? rS.ime : "—");
+                if(imeUSmeni === w) rotiranaSmena = s;
+            });
+
+            if (rotiranaSmena) {
+                if (confirm(`${w} ради на овом месту у ${rotiranaSmena}. смени.
+Желите ли да извршите ротацију са ${trenutniIme}?`)) {
+                    setReplacementValue(dan, rotiranaSmena, mesto, trenutniIme);
+                    setReplacementValue(dan, smenaTrenutna, mesto, w);
+                } else {
+                    closeModal(); return; 
+                }
+            } else {
+                setReplacementValue(dan, smenaTrenutna, mesto, w);
+            }
+            localStorage.setItem('rucne_zamene', JSON.stringify(replacements));
+            const attCtx = attendanceSwapContext;
+            attendanceSwapContext = null;
+            closeModal();
+            renderList();
+            renderDashboard();
+            if (attCtx) {
+                const attKey = getAttKey(attCtx.dan, attCtx.smena, attCtx.mesto);
+                attendanceStatus[attKey] = true;
+                delete attendanceStatus[`${attCtx.dan}-${attCtx.smena}-${attCtx.mesto}`];
+                localStorage.setItem('attendance_status', JSON.stringify(attendanceStatus));
+                openAttendanceModal();
+                const listEl = document.getElementById('attendanceList');
+                if (listEl) listEl.scrollTop = attCtx.scrollTop;
+                updateInfoAttendance();
+            }
+        };
+        listCont.appendChild(div);
+    });
+    
+    document.getElementById('swapModal').style.display = 'flex';
+}
+
+function closeModal() {
+    haptic(25);
+    document.getElementById('swapModal').style.display = 'none';
+    const attCtx = attendanceSwapContext;
+    attendanceSwapContext = null;
+    if (attCtx) {
+        openAttendanceModal();
+        const listEl = document.getElementById('attendanceList');
+        if (listEl) listEl.scrollTop = attCtx.scrollTop;
+    }
+}
+
+function openFuturePlan() {
+    const navItems = document.querySelectorAll('.nav-item');
+    showTab('s', 'План', navItems[1]);
+}
+
+function showTab(tabId, title, el) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(l => l.classList.remove('active'));
+    if(el) { el.classList.add('active'); haptic(45); }
+    document.getElementById('page-title').innerText = title;
+    if(tabId === 's') { setupFilters(); renderList(); }
+    if(tabId === 'u') { renderDashboard(); }
+    if(tabId === 'i') { updateInfoAttendance(); }
+}
+
+function generateText() {
+    const danIdx = parseInt(document.getElementById('danSel').value);
+    const smena = document.getElementById('smenaSel').value;
+    const now = new Date();
+    const activeMonth = rasporedMeta.mesec !== null ? rasporedMeta.mesec : now.getMonth();
+    const activeYear = rasporedMeta.godina !== null ? rasporedMeta.godina : now.getFullYear();
+    let d1 = new Date(activeYear, activeMonth, danIdx);
+    const formatDate = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}.`;
+    let datumStr = formatDate(d1);
+    if (smena === "3" || smena === "2.") {
+        let d2 = new Date(activeYear, activeMonth, danIdx + 1);
+        datumStr = `${formatDate(d1)}/${formatDate(d2)}`;
+    }
+    let text = `ЂЕРДАП 1 КЛАДОВО
+${datumStr}
+${document.getElementById('smenaSel').options[document.getElementById('smenaSel').selectedIndex].text}
+
+`;
+    MESTA.forEach(m => {
+        const slot = resolveWorkerForSlot(m, danIdx, smena);
+        const radnik = slot.radnik;
+        const effSmena = slot.effectiveSmena;
+        const originalIme = radnik ? radnik.ime : "—";
+        const replaced = getReplacementValue(danIdx, effSmena, m);
+        const tag12 = (slot.is12h && smena !== effSmena) ? ` (12h ${effSmena === '1.' ? '07–19' : '19–07'})` : '';
+        text += `${m}${tag12}: ${replaced ? replaced + ' уместо ' + originalIme : originalIme}
+`;
+    });
+    return text;
+}
+
+function generate12hNightText() {
+    const danIdx = parseInt(document.getElementById('danSel').value);
+    const smena = '2.';
+    const now = new Date();
+    const activeMonth = rasporedMeta.mesec !== null ? rasporedMeta.mesec : now.getMonth();
+    const activeYear = rasporedMeta.godina !== null ? rasporedMeta.godina : now.getFullYear();
+    let d1 = new Date(activeYear, activeMonth, danIdx);
+    let d2 = new Date(activeYear, activeMonth, danIdx + 1);
+    const formatDate = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}.`;
+    let text = `ЂЕРДАП 1 КЛАДОВО
+${formatDate(d1)}/${formatDate(d2)}
+Смена 2. (19-07)
+
+`;
+    let found = 0;
+    MESTA.forEach(m => {
+        const radnik = rawData.find(r => r.mesto === m && isSameShift(r.raspored[danIdx-1], smena));
+        if (!radnik && !getReplacementValue(danIdx, smena, m)) return;
+        found++;
+        const originalIme = radnik ? radnik.ime : "—";
+        const replaced = getReplacementValue(danIdx, smena, m);
+        text += `${m}: ${replaced ? replaced + ' уместо ' + originalIme : originalIme}
+`;
+    });
+    return found > 0 ? text : 'Нема распоређених службеника за смену 2. (19-07) тог дана.';
+}
+
+async function copy12hToClipboard(e) { haptic([70, 50, 70]); createRipple(e); await navigator.clipboard.writeText(generate12hNightText()); document.getElementById('toast').style.opacity=1; setTimeout(()=>document.getElementById('toast').style.opacity=0,2000); }
+async function share12hList(e) { haptic([70, 50, 70]); createRipple(e); if(navigator.share) navigator.share({text: generate12hNightText()}); else copy12hToClipboard(e); }
+
+async function copyToClipboard(e) { haptic([70, 50, 70]); createRipple(e); await navigator.clipboard.writeText(generateText()); document.getElementById('toast').style.opacity=1; setTimeout(()=>document.getElementById('toast').style.opacity=0,2000); }
+async function shareList(e) { haptic([70, 50, 70]); createRipple(e); if(navigator.share) navigator.share({text: generateText()}); else copyToClipboard(e); }
+
+function renderInfoReplacements() {
+    const box = document.getElementById('info-replacements-preview');
+    const items = document.getElementById('info-replacements-items');
+    if (!box || !items) return;
+    const entries = getCurrentMonthReplacements();
+    if (entries.length === 0) {
+        box.classList.add('hidden');
+        items.innerHTML = '';
+        return;
+    }
+    box.classList.remove('hidden');
+    items.innerHTML = entries.map(e => {
+        const av = getAvatarMeta(e.val);
+        return `
+        <div class="info-rep-card">
+            <div class="avatar-circle ${av.empty ? 'empty' : ''}" style="width:36px; height:36px; font-size:12px; ${av.bg ? 'background:' + av.bg : ''}">${av.initials}</div>
+            <div class="info-rep-meta">
+                <span class="info-rep-top">Дан ${e.dan}. · ${e.mesto} · Смена ${e.smena}</span>
+                <span class="info-rep-name">${e.val}</span>
+            </div>
+            <button class="info-rep-del" onclick="removeSingleReplacement('${e.key.replace(/'/g, "\'")}')">✕</button>
+        </div>`;
+    }).join('');
+}
+
+function removeSingleReplacement(key) {
+    delete replacements[key];
+    localStorage.setItem('rucne_zamene', JSON.stringify(replacements));
+    renderInfoReplacements();
+    renderDashboard();
+    renderList();
+}
+
+function clearReplacements() {
+    haptic(100); 
+    setTimeout(() => {
+        if(confirm("Да ли желите да обришете само ручно унете замене? Распоред ће остати сачуван.")) {
+            replacements = {};
+            localStorage.removeItem('rucne_zamene');
+            renderDashboard();
+            renderList();
+        }
+    }, 100);
+}
+
+function clearAppData() { haptic(100); setTimeout(() => { if(confirm("Обрисати све податке?")) { localStorage.clear(); location.reload(); } }, 100); }
+
+let touchStart = 0;
+const scrollArea = document.getElementById('scroll-area');
+const ptr = document.getElementById('ptr-indicator');
+scrollArea.ontouchstart = e => { touchStart = e.touches[0].pageY; };
+scrollArea.ontouchmove = e => {
+    let diff = e.touches[0].pageY - touchStart;
+    if (scrollArea.scrollTop === 0 && diff > 0 && diff < 100) ptr.style.height = diff + 'px';
+};
+scrollArea.ontouchend = () => { if (parseInt(ptr.style.height) > 60) { haptic([60, 60]); location.reload(); } ptr.style.height = '0'; };
+
+window.addEventListener('load', () => { checkStorage(); checkAttendanceTime(); syncShiftPills(); });
+window.addEventListener('resize', () => syncShiftPills());
+</script>
+</body>
+</html>
